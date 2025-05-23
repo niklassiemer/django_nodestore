@@ -7,3 +7,4 @@ dependencies:
   - django-taggit
   - ca-certificates
   - openssl
+  - requests
