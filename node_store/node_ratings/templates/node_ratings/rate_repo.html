@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rate {{ repo.repo_url }}</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #0056b3;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        p {
+            line-height: 1.6;
+        }
+        .message {
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        form {
+            margin-top: 20px;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box; /* Ensures padding doesn't affect total width */
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .repo-details {
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+        }
+        .repo-details strong {
+            display: block;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Rate Repository</h1>
+
+        {% if message %}
+            <p class="message {% if 'success' in message %}success{% else %}error{% endif %}">{{ message }}</p>
+        {% endif %}
+
+        <div class="repo-details">
+            <p><strong>Repository URL:</strong> <a href="{{ repo.repo_url }}" target="_blank">{{ repo.repo_url }}</a></p>
+            {% if repo.pypi_name %}
+                <p><strong>PyPI Name:</strong> {{ repo.pypi_name }}</p>
+            {% endif %}
+            {% if repo.conda_forge_name %}
+                <p><strong>Conda-Forge Name:</strong> {{ repo.conda_forge_name }}</p>
+            {% endif %}
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <label for="rate">Your Rating (1-5):</label>
+            <select name="rate" id="rate">
+                {% for option in rating_options %}
+                    <option value="{{ option }}" {% if existing_rate and existing_rate.rate == option %}selected{% endif %}>
+                        {{ option }}
+                    </option>
+                {% endfor %}
+            </select>
+            <button type="submit">Submit Rating</button>
+        </form>
+
+        {% if existing_rate %}
+            <p style="text-align: center; margin-top: 20px;">You have already rated this repository: <strong>{{ existing_rate.rate }}</strong></p>
+        {% endif %}
+    </div>
+</body>
+</html>
