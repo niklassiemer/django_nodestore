@@ -1,0 +1,29 @@
+FROM quay.io/condaforge/miniforge3
+
+WORKDIR /app
+
+# copy conda environment-file
+COPY environment.yml .
+COPY ./node_store .
+
+# copy certificates, add to ca-certificates and point there 
+COPY ./deloy/certs/Cert_bundle.pem /usr/local/share/ca-certificates/Cert_bundle.pem
+RUN update-ca-certificates
+ENV SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt
+
+# set up conda env and set shell to run commands in this environment
+RUN conda env create -f environment.yml
+SHELL ["conda", "run", "-n", "django-nodestore", "/bin/bash", "-c"]
+
+# build nodestore
+RUN cd node_store
+RUN python manage.py makemigrations node_ratings
+RUN python manage.py migrate
+RUN python manage.py populate_repos
+RUN python manage.py populate_users
+
+# expose port to access the django interface
+EXPOSE 8000
+
+# Django-Server als Standardbefehl definieren
+CMD ["conda", "run", "--no-capture-output", "-n", "django-nodestore", "python", "manage.py", "runserver", "0.0.0.0:8000"]

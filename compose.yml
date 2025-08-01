@@ -1,0 +1,32 @@
+services:
+  nginx:
+    image: nginx:1.21-alpine
+    command: "/bin/sh -c 'while :; do sleep 6h & wait $${!}; nginx -s reload; done & nginx -g \"daemon off;\"'"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/nginx_config:/etc/nginx/conf.d:ro
+      - ./deploy/certs:/etc/nginx/certs:ro
+    networks:
+      - internal
+      - proxy-net
+  django_nodestore:
+    build:
+      context: .
+      dockerfile: Dockerfile.django_nodestore
+    restart: always
+    image: django_nodestore
+    container_name: django_nodestore
+    volumes:
+      - ./deploy/certs:$HOME/certs:ro
+    networks:
+      - internal
+      - proxy-net
+
+networks:
+  internal:
+    driver: bridge
+  proxy-net:
+    name: proxy-net
+    driver: bridge
