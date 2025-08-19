@@ -7,12 +7,13 @@ from django.contrib import messages
 from .forms import SuggestionForm, SuggestTagForm
 
 
+@login_required
 def suggest_repo(request):
     if request.method == 'POST':
         form = SuggestionForm(request.POST)
         if form.is_valid():
             suggestion = form.save(commit=False)
-            suggestion.suggested_by = request.user if request.user.is_authenticated else None
+            suggestion.suggested_by = request.user 
             suggestion.save()
             form.save_m2m() # Save the tags
             messages.success(request, 'Your repository suggestion has been submitted and is pending approval.')

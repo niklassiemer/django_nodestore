@@ -30,7 +30,7 @@ class Comment(models.Model):
     user =  models.ForeignKey(User, on_delete=models.CASCADE)
     comment = models.TextField()
 
-class Suggestion(models.Model):
+class RepoSuggestion(models.Model):
      STATUS_CHOICES = [
          ('pending', 'Pending Approval'),
          ('approved', 'Approved'),
@@ -41,7 +41,7 @@ class Suggestion(models.Model):
      pypi_name = models.CharField(max_length=100, blank=True)
      conda_forge_name = models.CharField(max_length=100, blank=True)
      tags = TaggableManager(blank=True) # Tags are optional for suggestions
-     suggested_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
+     suggested_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
      submitted_at = models.DateTimeField(auto_now_add=True)
      status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='pending')
 

@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 from django.shortcuts import redirect
 from django.urls import path
-from .models import User, Repo, Rate, Comment, Suggestion, SuggestedTag
+from .models import User, Repo, Rate, Comment, RepoSuggestion, SuggestedTag
 from taggit.models import Tag
 from taggit.forms import TagField  # Import TagField
 
@@ -68,7 +68,7 @@ class SuggestionAdmin(admin.ModelAdmin):
             self.message_user(request, f'Suggestion "{suggestion.repo_name}" is not pending approval.', level='ERROR')
             return redirect('admin:node_rating_suggestion_change', suggestion.pk)
 
-admin.site.register(Suggestion, SuggestionAdmin)
+admin.site.register(RepoSuggestion, SuggestionAdmin)
 
 class SuggestedTagAdmin(admin.ModelAdmin):
     list_display = ('tag_name', 'repo', 'submitted_at', 'suggested_by', 'status')
