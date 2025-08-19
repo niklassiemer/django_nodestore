@@ -18,7 +18,7 @@ from django.contrib import admin
 from django.urls import include, path
 
 urlpatterns = [
-    path('node_ratings/', include('node_ratings.urls')),
+    path('node_store/', include('node_ratings.urls')),
     path('admin/', admin.site.urls),
     path('accounts/', include('django.contrib.auth.urls')), # Add this line
 ]
